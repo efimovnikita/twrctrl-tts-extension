@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TWRCTRL Radio TTS — Voice &amp; API Settings</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      background: #0d1418;
+      color: #cfe5db;
+      line-height: 1.45;
+    }
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+    header {
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid #21372f;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 20px;
+      font-weight: 600;
+      color: #4fd1a0;
+      letter-spacing: 0.3px;
+    }
+    .subtitle {
+      margin: 0;
+      color: #8ba599;
+      font-size: 13px;
+    }
+    .card {
+      margin-bottom: 18px;
+      padding: 16px;
+      border: 1px solid #21372f;
+      border-radius: 8px;
+      background: #121c21;
+    }
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      font-weight: 600;
+      color: #e4f2eb;
+    }
+    .row {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+    input[type="password"],
+    input[type="text"],
+    select {
+      padding: 8px 10px;
+      border: 1px solid #263f35;
+      border-radius: 5px;
+      background: #0d1418;
+      color: #cfe5db;
+      font-size: 13px;
+    }
+    input[type="password"] {
+      flex: 1 1 280px;
+    }
+    input[type="text"] {
+      flex: 1 1 220px;
+    }
+    button {
+      padding: 8px 14px;
+      border: 1px solid #2b4a3e;
+      border-radius: 5px;
+      background: #152520;
+      color: #4fd1a0;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+      background: #1c332b;
+    }
+    button:disabled {
+      opacity: 0.55;
+      cursor: default;
+    }
+    button.secondary {
+      background: #131d22;
+      color: #cfe5db;
+    }
+    button.secondary:hover:not(:disabled) {
+      background: #1a282f;
+    }
+    .hint {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #7c968b;
+    }
+    .feedback {
+      margin-top: 8px;
+      font-size: 12px;
+      color: #4fd1a0;
+      min-height: 18px;
+    }
+    .feedback.is-error {
+      color: #e58a8a;
+    }
+    .toolbar {
+      display: flex;
+      gap: 10px;
+      align-items: center;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .cache-status {
+      font-size: 12px;
+      color: #8ba599;
+      margin-bottom: 12px;
+    }
+    .voice-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .voice-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 12px;
+      border: 1px solid #1e322a;
+      border-radius: 6px;
+      background: #0f181c;
+    }
+    .voice-info {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+      flex: 1;
+    }
+    .voice-title {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-weight: 600;
+      color: #e4f2eb;
+    }
+    .voice-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #7c968b;
+    }
+    .badge {
+      display: inline-block;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid #2b4a3e;
+      background: #142c24;
+      color: #4fd1a0;
+    }
+    .badge.is-custom {
+      border-color: #4c3d23;
+      background: #272219;
+      color: #e6b86a;
+    }
+    .voice-meta {
+      font-size: 12px;
+      color: #8ba599;
+    }
+    .voice-controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-shrink: 0;
+    }
+    .role-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      color: #cfe5db;
+      cursor: pointer;
+    }
+    .role-toggle input {
+      accent-color: #4fd1a0;
+      cursor: pointer;
+    }
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #21372f;
+    }
+    .summary {
+      font-size: 12px;
+      color: #9ab3a8;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>TWRCTRL Radio TTS — Voice &amp; API Settings</h1>
+      <p class="subtitle">Configure your local Mistral API key, load your voice catalog, and choose ATC and Pilot Voice Pool voices.</p>
+    </header>
+
+    <section class="card">
+      <h2>Mistral API Key (Local Only)</h2>
+      <div class="row">
+        <input type="password" id="apiKeyInput" placeholder="Enter your Mistral API key" autocomplete="off" />
+        <button id="saveKeyBtn" type="button">Save Key</button>
+        <button id="loadVoicesBtn" type="button" class="secondary">Load Voices</button>
+      </div>
+      <div class="hint">Stored exclusively in <code>chrome.storage.local</code> on this device. Never synced to your Google account.</div>
+      <div id="apiKeyFeedback" class="feedback"></div>
+    </section>
+
+    <section class="card">
+      <h2>Voice Catalog &amp; Role Assignment</h2>
+      <div class="toolbar">
+        <input type="text" id="voiceSearch" placeholder="Search by name, ID, language, or gender..." />
+        <select id="voiceTypeFilter">
+          <option value="all">All types</option>
+          <option value="preset">Preset</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div id="cacheStatus" class="cache-status"></div>
+      <div id="voiceList" class="voice-list"></div>
+
+      <div class="footer-actions">
+        <div id="selectionSummary" class="summary"></div>
+        <div class="row">
+          <button id="resetDefaultsBtn" type="button" class="secondary">Reset to Defaults</button>
+          <button id="saveVoicesBtn" type="button">Save Voice Settings</button>
+        </div>
+      </div>
+      <div id="voiceSaveStatus" class="feedback"></div>
+    </section>
+  </div>
+
+  <script type="module" src="options.js"></script>
+</body>
+</html>

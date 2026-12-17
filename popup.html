@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <style>
+    body {
+      width: 280px;
+      margin: 0;
+      padding: 14px;
+      font-family: system-ui, -apple-system, sans-serif;
+      font-size: 13px;
+      background: #0d1418;
+      color: #cfe5db;
+    }
+    h1 {
+      margin: 0 0 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #4fd1a0;
+      letter-spacing: 0.4px;
+    }
+    .row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .slider-row {
+      margin-bottom: 10px;
+    }
+    .slider-label {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: #9ab3a8;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: #4fd1a0;
+    }
+    input[type="checkbox"] {
+      accent-color: #4fd1a0;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+    .status-card {
+      margin: 10px 0 8px;
+      padding: 8px 10px;
+      border: 1px solid #21372f;
+      border-radius: 5px;
+      background: #121c21;
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .status-label {
+      color: #9ab3a8;
+    }
+    .status-badge {
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 600;
+      background: #272219;
+      color: #e6b86a;
+      border: 1px solid #4c3d23;
+    }
+    .status-badge.is-configured {
+      background: #142c24;
+      color: #4fd1a0;
+      border-color: #2b4a3e;
+    }
+    button {
+      width: 100%;
+      margin-top: 6px;
+      padding: 7px 10px;
+      border: 1px solid #2b4a3e;
+      border-radius: 5px;
+      background: #152520;
+      color: #4fd1a0;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    button:hover:not(:disabled) {
+      background: #1c332b;
+    }
+    button:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+    button.secondary {
+      background: #131d22;
+      color: #cfe5db;
+    }
+    button.secondary:hover:not(:disabled) {
+      background: #1a282f;
+    }
+    .hint {
+      font-size: 11px;
+      color: #7c968b;
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+  </style>
+</head>
+<body>
+  <h1>TWRCTRL Radio TTS</h1>
+
+  <label class="row">
+    <span>Enable Radio TTS</span>
+    <input type="checkbox" id="enabled" />
+  </label>
+
+  <label class="row">
+    <span>Speak my ATC transmissions</span>
+    <input type="checkbox" id="speakOut" />
+  </label>
+
+  <label class="row">
+    <span>Use Mistral Voxtral</span>
+    <input type="checkbox" id="useMistral" />
+  </label>
+
+  <label class="row">
+    <span>VHF radio filter</span>
+    <input type="checkbox" id="radioFilter" />
+  </label>
+
+  <label class="row">
+    <span>PTT click sound</span>
+    <input type="checkbox" id="radioClick" />
+  </label>
+
+  <div class="slider-row">
+    <div class="slider-label">
+      <span>Speech rate</span>
+      <span id="rateVal">1.05x</span>
+    </div>
+    <input type="range" id="rate" min="0.8" max="1.4" step="0.05" />
+  </div>
+
+  <div class="slider-row">
+    <div class="slider-label">
+      <span>Volume</span>
+      <span id="volumeVal">90%</span>
+    </div>
+    <input type="range" id="volume" min="0" max="1" step="0.05" />
+  </div>
+
+  <div class="status-card">
+    <div class="status-row">
+      <span class="status-label">Mistral API Key</span>
+      <span id="apiKeyStatus" class="status-badge">Not configured</span>
+    </div>
+    <div id="apiKeyHint" class="hint">Stored locally. Browser TTS fallback is used without a key.</div>
+  </div>
+
+  <button type="button" id="settingsBtn" class="secondary">Voice &amp; API Settings</button>
+  <button type="button" id="testBtn">Test Radio</button>
+
+  <script type="module" src="popup.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+# Local API key (never commit)
+config.local.js
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+
+# Release artifacts
+dist/
+*.zip
