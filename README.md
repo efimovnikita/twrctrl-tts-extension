@@ -2,6 +2,12 @@
 
 A lightweight, zero-build Chrome Extension (Manifest V3) that observes live ATC and Pilot radio transmissions in [TWRCTRL](https://twrctrl.com) and speaks them in real time using **Mistral Voxtral TTS**, with optional VHF radio filtering, PTT squelch clicks, and automatic `chrome.tts` fallback.
 
+## Demo
+
+[![Watch TWRCTRL Radio TTS Demo on YouTube](https://img.youtube.com/vi/PsNwc31r2pY/maxresdefault.jpg)](https://youtu.be/PsNwc31r2pY?si=QFHk9sIPtBYtsgnG)
+
+> [Watch the demo on YouTube](https://youtu.be/PsNwc31r2pY?si=QFHk9sIPtBYtsgnG) to see live ATC and Pilot radio synthesis in action.
+
 ## Features
 
 - **Live Radio Observation:** Automatically detects new incoming (Pilot) and outgoing (ATC) transmissions in `#chatLog` on `twrctrl.com`.
