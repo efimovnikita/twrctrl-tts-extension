@@ -1,0 +1,8 @@
+/implement Тикет: ".tickets/voice-config-and-cws-release/01-core-voice-pool-and-split-storage.md". Контекст: "docs/specs/voice-config-and-cws-release.md"
+/implement Тикет: ".tickets/voice-config-and-cws-release/02-english-popup-and-settings-entry.md". Контекст: "docs/specs/voice-config-and-cws-release.md"
+/implement Тикет: ".tickets/voice-config-and-cws-release/03-mistral-voices-and-options-ui.md". Контекст: "docs/specs/voice-config-and-cws-release.md"
+/implement Тикет: ".tickets/voice-config-and-cws-release/04-icons-docs-and-cws-packaging.md". Контекст: "docs/specs/voice-config-and-cws-release.md"
+/implement Тикет: ".tickets/voice-config-and-cws-release/05-manual-verification-on-twrctrl.md". Контекст: "docs/specs/voice-config-and-cws-release.md"
+/implement Тикет: ".tickets/voice-config-and-cws-release/06-github-cleanup-and-public-repo.md". Контекст: "docs/specs/voice-config-and-cws-release.md"
+/implement Тикет: ".tickets/voice-config-and-cws-release/07-chrome-web-store-publication.md". Контекст: "docs/specs/voice-config-and-cws-release.md"
+/implement Тикет: ".tickets/voice-config-and-cws-release/08-developer-outreach-email.md". Контекст: "docs/specs/voice-config-and-cws-release.md"
