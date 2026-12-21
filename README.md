@@ -11,13 +11,13 @@ A lightweight, zero-build Chrome Extension (Manifest V3) that observes live ATC 
 ## Features
 
 - **Live Radio Observation:** Automatically detects new incoming (Pilot) and outgoing (ATC) transmissions in `#chatLog` on `twrctrl.com`.
-- **Mistral Voxtral TTS Integration:** Uses `voxtral-mini-tts-2603` with aviation-aware text normalization and contextual emotion/pace tags (`urgent`/`tense` for go-arounds, rejections, and expedite instructions).
+- **Mistral Voxtral TTS Integration:** Uses `voxtral-mini-tts-3-0` with aviation-aware text normalization and contextual emotion/pace tags (`urgent`/`tense` for go-arounds, rejections, and expedite instructions).
 - **Configurable ATC Voice & Pilot Voice Pool:**
   - Load all `preset` and `custom` voices available to your Mistral account directly from the extension's Options page.
   - Preview any voice with a test transmission before saving.
   - Select a dedicated **ATC** voice (defaults to `en_paul_confident`) and a **Pilot Voice Pool** (defaults to 4 public presets).
   - **Sticky Round-Robin Assignment:** Each aircraft callsign is assigned a voice from the Pilot Voice Pool in round-robin order (with a randomized starting offset per session) and keeps that voice for the entire session.
-- **VHF Radio Effect & PTT Clicks:** Optional Web Audio API bandpass filtering (350–3000 Hz), gentle compression, subtle radio static, and squelch/PTT click cues.
+- **VHF Radio Effect & PTT Clicks:** Optional Web Audio API bandpass filtering (320–3200 Hz via high-pass and low-pass filters) and synthesized squelch/PTT click cues.
 - **Automatic Browser Fallback:** Seamlessly falls back to the built-in `chrome.tts` engine if no Mistral API key is configured, Mistral mode is disabled, or an API request fails.
 - **Split Storage Architecture:** Your Mistral API key and cached voice catalog stay strictly local in `chrome.storage.local`, while playback settings and selected voice IDs sync via `chrome.storage.sync`.
 
@@ -54,7 +54,7 @@ A lightweight, zero-build Chrome Extension (Manifest V3) that observes live ATC 
 ## How Voice Pool & VHF Radio Filtering Work
 
 - **Voice Pool:** During an active TWRCTRL session, the content script maintains a per-callsign map. When a new Pilot callsign transmits, it receives the next voice from your configured **Pilot Voice Pool** and retains that voice for all subsequent transmissions in the session. If the pool is empty or unconfigured, it safely falls back to the 4 default public presets.
-- **VHF Radio Effect:** When **VHF Radio Filter** is enabled, synthesized audio is routed through a Web Audio API chain featuring high-pass (350 Hz) and low-pass (3000 Hz) filters, dynamic range compression, and subtle background static to emulate aviation VHF radio communications.
+- **VHF Radio Effect:** When **VHF Radio Filter** is enabled, synthesized audio is routed through a Web Audio API chain featuring high-pass (320 Hz) and low-pass (3200 Hz) filters to emulate aviation VHF radio communications. When **PTT Clicks** is enabled, start (1900 Hz) and end (1400 Hz) bandpass-filtered noise bursts are synthesized procedurally via Web Audio API.
 
 ## Permissions & Privacy
 
