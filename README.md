@@ -24,7 +24,7 @@ A lightweight, zero-build Chrome Extension (Manifest V3) that observes live ATC 
 ## Installation
 
 ### From Chrome Web Store
-*(Coming soon)*
+Install directly from the [Chrome Web Store](https://chromewebstore.google.com/detail/twrctrl-radio-tts/ebkkfnbkpbknepdggccadgjbjjmicgji).
 
 ### From Source (Developer Mode)
 1. Clone or download this repository:
