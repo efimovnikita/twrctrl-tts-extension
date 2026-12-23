@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { fetchAllVoices } from "../lib/mistral-voices.js";
+import { fetchAllVoices, normalizeVoice } from "../lib/mistral-voices.js";
 
 function makeJsonResponse(body, status = 200) {
   return {
@@ -136,5 +136,42 @@ test("fetchAllVoices surfaces clear errors on HTTP 401, 429, and 500", async () 
   await assert.rejects(
     () => fetchAllVoices("sk-err", async () => makeJsonResponse("Internal Server Error", 500)),
     /500/
+  );
+});
+
+test("normalizeVoice prefers preset slug over UUID id and keeps id for custom voices", () => {
+  assert.deepEqual(
+    normalizeVoice({
+      id: "550e8400-e29b-41d4-a716-446655440000",
+      slug: "en_paul_confident",
+      name: "Paul (Confident)",
+      type: "preset",
+      gender: "male",
+      languages: ["en"]
+    }),
+    {
+      id: "en_paul_confident",
+      name: "Paul (Confident)",
+      type: "preset",
+      gender: "male",
+      language: "en"
+    }
+  );
+
+  assert.deepEqual(
+    normalizeVoice({
+      id: "9f8e7d6c-1111-2222-3333-444455556666",
+      slug: null,
+      name: "Tower Custom",
+      type: "custom",
+      languages: ["en-GB"]
+    }),
+    {
+      id: "9f8e7d6c-1111-2222-3333-444455556666",
+      name: "Tower Custom",
+      type: "custom",
+      gender: "",
+      language: "en-GB"
+    }
   );
 });

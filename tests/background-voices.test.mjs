@@ -1,7 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { MISTRAL_MODEL, fetchAndCacheVoices, synthesizeMistral } from "../background.js";
+import {
+  MISTRAL_MODEL,
+  fetchAndCacheVoices,
+  handleSynthesizeRequest,
+  synthesizeMistral
+} from "../background.js";
 
 test("fetchAndCacheVoices uses provided apiKey or falls back to localStorage, caches voices with timestamp", async () => {
   const localWrites = [];
@@ -88,5 +93,96 @@ test("synthesizeMistral uses voxtral-mini-tts-3-1 and sends decorated input with
     input: "[emotion=confident][pace=moderate] Wind 270 at 10. [pause] Cleared for takeoff runway 27.",
     voice_id: "en_paul_confident",
     response_format: "mp3"
+  });
+});
+
+test("handleSynthesizeRequest uses msg.apiKey for Options preview and returns error without fallback when requireMistral is true", async () => {
+  let receivedApiKey = "";
+  let fallbackCalled = false;
+
+  const okResp = await handleSynthesizeRequest(
+    {
+      type: "SYNTHESIZE",
+      text: "Tower, Iceair three zero six ready for departure.",
+      callsign: "ICE306",
+      isOut: false,
+      voiceId: "voice_478",
+      apiKey: "sk-unsaved-input",
+      requireMistral: true,
+      force: true
+    },
+    {
+      getSyncSettings: () => ({ enabled: true, useMistral: false }),
+      getStoredApiKey: () => "",
+      synthesizeFn: async (_text, _cs, _isOut, voiceId, { apiKey }) => {
+        receivedApiKey = apiKey;
+        return { audioBase64: "bW9jaw==", voiceId };
+      },
+      fallbackFn: async () => {
+        fallbackCalled = true;
+      },
+      warnFn: () => {}
+    }
+  );
+
+  assert.equal(receivedApiKey, "sk-unsaved-input");
+  assert.equal(fallbackCalled, false);
+  assert.deepEqual(okResp, { ok: true, audioBase64: "bW9jaw==", voiceId: "voice_478" });
+
+  const errResp = await handleSynthesizeRequest(
+    {
+      type: "SYNTHESIZE",
+      text: "Test",
+      callsign: "ICE306",
+      isOut: false,
+      voiceId: "bad_voice",
+      requireMistral: true,
+      force: true
+    },
+    {
+      getSyncSettings: () => ({ enabled: true, useMistral: true }),
+      getStoredApiKey: () => "sk-stored",
+      synthesizeFn: async () => {
+        throw new Error("Mistral TTS HTTP 404: Voice not found");
+      },
+      fallbackFn: async () => {
+        fallbackCalled = true;
+      },
+      warnFn: () => {}
+    }
+  );
+
+  assert.equal(fallbackCalled, false);
+  assert.deepEqual(errResp, { ok: false, error: "Mistral TTS HTTP 404: Voice not found" });
+});
+
+test("handleSynthesizeRequest falls back to browser TTS and includes mistralError for normal playback", async () => {
+  let fallbackCalled = false;
+  const resp = await handleSynthesizeRequest(
+    {
+      type: "SYNTHESIZE",
+      text: "Cleared to land",
+      callsign: "ICE306",
+      isOut: true,
+      voiceId: "en_paul_confident"
+    },
+    {
+      getSyncSettings: () => ({ enabled: true, useMistral: true }),
+      getStoredApiKey: () => "sk-stored",
+      synthesizeFn: async () => {
+        throw new Error("Mistral TTS HTTP 500: Upstream error");
+      },
+      fallbackFn: async () => {
+        fallbackCalled = true;
+      },
+      warnFn: () => {}
+    }
+  );
+
+  assert.equal(fallbackCalled, true);
+  assert.deepEqual(resp, {
+    ok: true,
+    fallbackUsed: true,
+    mistralError: "Mistral TTS HTTP 500: Upstream error"
   });
 });

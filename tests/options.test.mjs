@@ -266,8 +266,37 @@ test("initOptions previews a voice via SYNTHESIZE and plays audio", async () => 
   assert.equal(sentMessages.length, 1);
   assert.equal(sentMessages[0].type, "SYNTHESIZE");
   assert.equal(sentMessages[0].voiceId, "voice_preview_1");
+  assert.equal(sentMessages[0].requireMistral, true);
   assert.equal(sentMessages[0].force, true);
   assert.deepEqual(playedAudio, ["data:audio/mp3;base64,ZmFrZV9tcDM="]);
+});
+
+test("initOptions preview forwards unsaved apiKey input and displays Mistral preview errors", async () => {
+  const { elements, sentMessages } = createHarness({
+    localData: {
+      mistralApiKey: "",
+      cachedVoices: [
+        { id: "voice_478", name: "Sheila", type: "preset", gender: "female", language: "en" }
+      ],
+      cachedVoicesUpdatedAt: 1734410000000
+    },
+    sendMessageImpl: async () => ({
+      ok: false,
+      error: "Mistral TTS HTTP 404: Voice not found"
+    })
+  });
+
+  elements.get("apiKeyInput").value = "  sk-unsaved-key  ";
+  const previewBtns = findElements(
+    elements.get("voiceList"),
+    (el) => el.dataset?.action === "preview"
+  );
+  await previewBtns[0].dispatch("click");
+
+  assert.equal(sentMessages[0].apiKey, "sk-unsaved-key");
+  assert.equal(sentMessages[0].requireMistral, true);
+  assert.equal(elements.get("voiceSaveStatus").textContent, "Mistral TTS HTTP 404: Voice not found");
+  assert.equal(elements.get("voiceSaveStatus").classList.contains("is-error"), true);
 });
 
 test("initOptions enforces >= 1 Pilot voice, saves to sync, and resets to public defaults", async () => {

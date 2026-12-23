@@ -112,6 +112,7 @@ export function initOptions({
 
   async function previewVoice(voiceId, buttonEl) {
     const originalText = buttonEl.textContent;
+    const apiKey = (apiKeyInput.value || "").trim();
     buttonEl.disabled = true;
     buttonEl.textContent = "Playing...";
     try {
@@ -124,13 +125,24 @@ export function initOptions({
         callsign: isAtc ? "ATC" : "ICE306",
         isOut: isAtc,
         voiceId,
+        apiKey,
+        requireMistral: true,
         force: true
       });
       if (resp?.ok && resp.audioBase64) {
+        if (voiceSaveStatus.classList.contains("is-error")) {
+          setFeedback(voiceSaveStatus, "", false);
+        }
         const audio = new AudioCtor(`data:audio/mp3;base64,${resp.audioBase64}`);
         await audio.play();
-      } else if (resp?.error) {
-        setFeedback(voiceSaveStatus, resp.error, true);
+      } else if (resp?.error || resp?.mistralError) {
+        setFeedback(voiceSaveStatus, resp.error || resp.mistralError, true);
+      } else if (resp?.fallbackUsed) {
+        setFeedback(
+          voiceSaveStatus,
+          "Mistral preview failed and fell back to browser TTS. Check your API key and settings.",
+          true
+        );
       }
     } catch (err) {
       setFeedback(

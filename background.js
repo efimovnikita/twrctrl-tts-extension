@@ -12,6 +12,8 @@ export const MISTRAL_MODEL = "voxtral-mini-tts-3-1";
 
 let syncSettings = { ...DEFAULT_SYNC_SETTINGS };
 let localSettings = { ...DEFAULT_LOCAL_SETTINGS };
+const dirtySyncKeys = new Set();
+const dirtyLocalKeys = new Set();
 let settingsLoadedPromise = null;
 
 function readStorageArea(area, defaults) {
@@ -66,10 +68,18 @@ function ensureSettingsLoaded() {
   if (settingsLoadedPromise) return settingsLoadedPromise;
   settingsLoadedPromise = Promise.all([
     readStorageArea("sync", DEFAULT_SYNC_SETTINGS).then((items) => {
-      syncSettings = items;
+      for (const [key, value] of Object.entries(items)) {
+        if (!dirtySyncKeys.has(key)) {
+          syncSettings[key] = value;
+        }
+      }
     }),
     readStorageArea("local", DEFAULT_LOCAL_SETTINGS).then((items) => {
-      localSettings = items;
+      for (const [key, value] of Object.entries(items)) {
+        if (!dirtyLocalKeys.has(key)) {
+          localSettings[key] = value;
+        }
+      }
     })
   ]);
   return settingsLoadedPromise;
@@ -81,6 +91,7 @@ if (typeof chrome !== "undefined" && chrome?.storage && chrome?.runtime) {
   chrome.storage.onChanged.addListener((changes, area) => {
     if (area === "sync") {
       for (const [key, { newValue }] of Object.entries(changes)) {
+        dirtySyncKeys.add(key);
         syncSettings[key] = newValue;
       }
       if (!syncSettings.enabled) {
@@ -92,6 +103,7 @@ if (typeof chrome !== "undefined" && chrome?.storage && chrome?.runtime) {
     if (area === "local") {
       for (const [key, { newValue }] of Object.entries(changes)) {
         if (key in DEFAULT_LOCAL_SETTINGS) {
+          dirtyLocalKeys.add(key);
           localSettings[key] = newValue;
         }
       }
@@ -178,33 +190,60 @@ function speakFallback(text, isOut) {
   });
 }
 
+export async function handleSynthesizeRequest(
+  msg,
+  {
+    getSyncSettings = () => syncSettings,
+    getStoredApiKey = getApiKey,
+    synthesizeFn = synthesizeMistral,
+    fallbackFn = speakFallback,
+    warnFn = console.warn
+  } = {}
+) {
+  const currentSync = getSyncSettings();
+  if (!currentSync.enabled && !msg?.force) {
+    return { ok: false, disabled: true };
+  }
+
+  const requireMistral = Boolean(msg?.requireMistral);
+  const effectiveApiKey =
+    typeof msg?.apiKey === "string" && msg.apiKey.trim()
+      ? msg.apiKey.trim()
+      : getStoredApiKey();
+
+  let mistralError = "";
+  if (currentSync.useMistral || requireMistral) {
+    try {
+      const { audioBase64, voiceId } = await synthesizeFn(
+        msg.text,
+        msg.callsign,
+        Boolean(msg.isOut),
+        msg.voiceId,
+        { apiKey: effectiveApiKey }
+      );
+      return { ok: true, audioBase64, voiceId };
+    } catch (err) {
+      mistralError = err instanceof Error ? err.message : String(err);
+      warnFn("[TWRCTRL TTS] Mistral failed:", err);
+      if (requireMistral) {
+        return { ok: false, error: mistralError };
+      }
+    }
+  }
+
+  await fallbackFn(msg.text, Boolean(msg.isOut));
+  return mistralError
+    ? { ok: true, fallbackUsed: true, mistralError }
+    : { ok: true, fallbackUsed: true };
+}
+
 if (typeof chrome !== "undefined" && chrome?.runtime?.onMessage) {
   chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     if (msg?.type === "SYNTHESIZE") {
       (async () => {
         await ensureSettingsLoaded();
-        if (!syncSettings.enabled && !msg.force) {
-          sendResponse({ ok: false, disabled: true });
-          return;
-        }
-
-        if (syncSettings.useMistral) {
-          try {
-            const { audioBase64, voiceId } = await synthesizeMistral(
-              msg.text,
-              msg.callsign,
-              Boolean(msg.isOut),
-              msg.voiceId
-            );
-            sendResponse({ ok: true, audioBase64, voiceId });
-            return;
-          } catch (err) {
-            console.warn("[TWRCTRL TTS] Mistral failed, falling back to chrome.tts:", err);
-          }
-        }
-
-        await speakFallback(msg.text, Boolean(msg.isOut));
-        sendResponse({ ok: true, fallbackUsed: true });
+        const result = await handleSynthesizeRequest(msg);
+        sendResponse(result);
       })();
 
       return true;
