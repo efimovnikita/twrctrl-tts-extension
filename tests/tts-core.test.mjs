@@ -8,6 +8,7 @@ import {
   DEFAULT_LOCAL_SETTINGS,
   createVoiceAssigner,
   normalizeTransmissionText,
+  insertPauseTags,
   decorateWithEmotion
 } from "../lib/tts-core.mjs";
 
@@ -134,4 +135,53 @@ test("decorateWithEmotion applies confident/moderate for normal ATC and determin
 
   const emptyCallsign = decorateWithEmotion("Say again", "", false);
   assert.equal(emptyCallsign, "[emotion=calm][pace=moderate] Say again");
+});
+
+test("insertPauseTags inserts [pause] at sentence boundaries while preserving decimals and existing tags", () => {
+  assert.equal(
+    insertPauseTags("Iceair three zero six, wind 270 at 10 knots. Cleared for takeoff runway 27."),
+    "Iceair three zero six, wind 270 at 10 knots. [pause] Cleared for takeoff runway 27."
+  );
+  assert.equal(
+    insertPauseTags("Contact departure on 121.5. Good day! Altimeter 29.92? Confirm."),
+    "Contact departure on 121.5. [pause] Good day! [pause] Altimeter 29.92? [pause] Confirm."
+  );
+  assert.equal(
+    insertPauseTags("Cleared for takeoff runway 27."),
+    "Cleared for takeoff runway 27."
+  );
+  assert.equal(insertPauseTags("Altimeter 29.92, runway 27 cleared to land."), "Altimeter 29.92, runway 27 cleared to land.");
+  assert.equal(insertPauseTags("Go around! Runway occupied.", { urgent: true }), "Go around! Runway occupied.");
+  assert.equal(insertPauseTags(null), "");
+  assert.equal(insertPauseTags(undefined), "");
+
+  // Idempotent and preserves explicit inline Voxtral tags
+  const withPause = insertPauseTags("Hold short runway 27. Traffic on final.");
+  assert.equal(insertPauseTags(withPause), withPause);
+  assert.equal(
+    insertPauseTags("Standby. [pause=long] Cleared to land."),
+    "Standby. [pause=long] Cleared to land."
+  );
+});
+
+test("decorateWithEmotion adds [pause] between sentences for normal transmissions and omits it for urgent ones", () => {
+  assert.equal(
+    decorateWithEmotion("Wind 270 at 10 knots. Cleared for takeoff runway 27.", "ICE306", true),
+    "[emotion=confident][pace=moderate] Wind 270 at 10 knots. [pause] Cleared for takeoff runway 27."
+  );
+
+  const pilotMulti = decorateWithEmotion("Holding short runway 27. Ready for departure.", "ICE306", false);
+  assert.match(
+    pilotMulti,
+    /^\[emotion=[a-z]+\]\[pace=moderate\] Holding short runway 27\. \[pause\] Ready for departure\.$/
+  );
+
+  assert.equal(
+    decorateWithEmotion("Go around! Runway occupied.", "ICE306", true),
+    "[emotion=urgent][pace=fast] Go around! Runway occupied."
+  );
+  assert.equal(
+    decorateWithEmotion("Stop immediately. Hold position.", "ICE306", false),
+    "[emotion=tense][pace=fast] Stop immediately. Hold position."
+  );
 });

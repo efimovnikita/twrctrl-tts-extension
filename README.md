@@ -11,7 +11,7 @@ A lightweight, zero-build Chrome Extension (Manifest V3) that observes live ATC 
 ## Features
 
 - **Live Radio Observation:** Automatically detects new incoming (Pilot) and outgoing (ATC) transmissions in `#chatLog` on `twrctrl.com`.
-- **Mistral Voxtral TTS Integration:** Uses `voxtral-mini-tts-3-0` with aviation-aware text normalization and contextual emotion/pace tags (`urgent`/`tense` for go-arounds, rejections, and expedite instructions).
+- **Mistral Voxtral TTS Integration:** Uses `voxtral-mini-tts-3-1` with aviation-aware text normalization and contextual emotion, pace, and pause tags (`urgent`/`tense` for go-arounds, rejections, and expedite instructions, plus subtle `[pause]` breaks between sentences).
 - **Configurable ATC Voice & Pilot Voice Pool:**
   - Load all `preset` and `custom` voices available to your Mistral account directly from the extension's Options page.
   - Preview any voice with a test transmission before saving.

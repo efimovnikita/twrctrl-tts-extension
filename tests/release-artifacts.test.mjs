@@ -51,6 +51,7 @@ test("README.md exists and documents features, setup, Voice Pool, VHF, and CWS p
   const text = fs.readFileSync(readmePath, "utf8");
   assert.match(text, /TWRCTRL Radio TTS/);
   assert.match(text, /Mistral/i);
+  assert.match(text, /voxtral-mini-tts-3-1/);
   assert.match(text, /Voice Pool/);
   assert.match(text, /VHF/);
   assert.match(text, /Permissions\s*&\s*Privacy/i);

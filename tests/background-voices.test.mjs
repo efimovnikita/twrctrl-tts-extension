@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { fetchAndCacheVoices } from "../background.js";
+import { MISTRAL_MODEL, fetchAndCacheVoices, synthesizeMistral } from "../background.js";
 
 test("fetchAndCacheVoices uses provided apiKey or falls back to localStorage, caches voices with timestamp", async () => {
   const localWrites = [];
@@ -54,4 +54,39 @@ test("fetchAndCacheVoices returns ok:false with error message when fetch fails",
 
   assert.equal(result.ok, false);
   assert.match(result.error, /API key/i);
+});
+
+test("synthesizeMistral uses voxtral-mini-tts-3-1 and sends decorated input with pause tags", async () => {
+  assert.equal(MISTRAL_MODEL, "voxtral-mini-tts-3-1");
+
+  const calls = [];
+  const fetchFn = async (url, init) => {
+    calls.push({ url, init, body: JSON.parse(init.body) });
+    return {
+      ok: true,
+      status: 200,
+      async json() {
+        return { audio_data: "bW9ja19tcDM=" };
+      }
+    };
+  };
+
+  const result = await synthesizeMistral(
+    "Wind 270 at 10. Cleared for takeoff runway 27.",
+    "ICE306",
+    true,
+    "en_paul_confident",
+    { apiKey: "sk-test-31", fetchFn }
+  );
+
+  assert.deepEqual(result, { audioBase64: "bW9ja19tcDM=", voiceId: "en_paul_confident" });
+  assert.equal(calls.length, 1);
+  assert.equal(calls[0].url, "https://api.mistral.ai/v1/audio/speech");
+  assert.equal(calls[0].init.headers.Authorization, "Bearer sk-test-31");
+  assert.deepEqual(calls[0].body, {
+    model: "voxtral-mini-tts-3-1",
+    input: "[emotion=confident][pace=moderate] Wind 270 at 10. [pause] Cleared for takeoff runway 27.",
+    voice_id: "en_paul_confident",
+    response_format: "mp3"
+  });
 });

@@ -8,7 +8,7 @@ import {
 import { fetchAllVoices } from "./lib/mistral-voices.js";
 
 const MISTRAL_TTS_URL = "https://api.mistral.ai/v1/audio/speech";
-const MISTRAL_MODEL = "voxtral-mini-tts-3-0";
+export const MISTRAL_MODEL = "voxtral-mini-tts-3-1";
 
 let syncSettings = { ...DEFAULT_SYNC_SETTINGS };
 let localSettings = { ...DEFAULT_LOCAL_SETTINGS };
@@ -113,18 +113,24 @@ function resolveVoiceId(msgVoiceId, isOut) {
   return sanitizePilotVoices(syncSettings.pilotVoiceIds)[0];
 }
 
-async function synthesizeMistral(text, callsign, isOut, msgVoiceId) {
-  const apiKey = getApiKey();
-  if (!apiKey) {
+export async function synthesizeMistral(
+  text,
+  callsign,
+  isOut,
+  msgVoiceId,
+  { apiKey = getApiKey(), fetchFn = globalThis.fetch } = {}
+) {
+  const effectiveKey = typeof apiKey === "string" ? apiKey.trim() : "";
+  if (!effectiveKey) {
     throw new Error("Missing Mistral API key");
   }
 
   const voiceId = resolveVoiceId(msgVoiceId, isOut);
   const decoratedInput = decorateWithEmotion(text, callsign, isOut);
-  const res = await fetch(MISTRAL_TTS_URL, {
+  const res = await fetchFn(MISTRAL_TTS_URL, {
     method: "POST",
     headers: {
-      "Authorization": `Bearer ${apiKey}`,
+      "Authorization": `Bearer ${effectiveKey}`,
       "Content-Type": "application/json"
     },
     body: JSON.stringify({
