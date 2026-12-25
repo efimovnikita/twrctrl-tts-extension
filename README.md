@@ -8,6 +8,12 @@ A lightweight, zero-build Chrome Extension (Manifest V3) that observes live ATC 
 
 > [Watch the demo on YouTube](https://youtu.be/PsNwc31r2pY?si=QFHk9sIPtBYtsgnG) to see live ATC and Pilot radio synthesis in action.
 
+## Video Overview & Community
+
+A big thank-you to **Sean Tiernan** for putting together a [6-minute video overview of TWRCTRL Radio TTS](https://youtu.be/n2T5rDTgQBI)! It walks through the extension and showcases the voices in action.
+
+Be sure to check out his channels, **Sky Squad TV** and **Sky Squad TV+**, on [YouTube (@NZCHSkySquad)](https://www.youtube.com/@NZCHSkySquad) for more aviation content and community coverage.
+
 ## Features
 
 - **Live Radio Observation:** Automatically detects new incoming (Pilot) and outgoing (ATC) transmissions in `#chatLog` on `twrctrl.com`.
